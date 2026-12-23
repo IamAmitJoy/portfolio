@@ -1,31 +1,7 @@
 import { SocialLinks } from './Links'
-import { useEffect, useState } from 'react'
 import { NAV_ITEMS, SITE } from '../data/site'
 
 export default function Layout({ pageId, children }) {
-  const [menuOpen, setMenuOpen] = useState(false)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible')
-            observer.unobserve(entry.target)
-          }
-        })
-      },
-      { threshold: 0.08 },
-    )
-    document.querySelectorAll('.reveal').forEach((element) => {
-      // Fix: App.css only hides `.reveal.reveal-pending:not(.visible)`,
-      // so the pending class must be added here before observing.
-      element.classList.add('reveal-pending')
-      observer.observe(element)
-    })
-    return () => observer.disconnect()
-  }, [])
-
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
@@ -35,19 +11,20 @@ export default function Layout({ pageId, children }) {
           <span>{SITE.shortName}</span>
         </a>
 
+        <a href="#footer-nav" className="fallback-nav">Menu</a>
         <button
           className="menu-button"
           type="button"
           aria-label="Toggle navigation"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((open) => !open)}
+          aria-expanded="false"
+          aria-controls="main-nav"
         >
           <span />
           <span />
           <span />
         </button>
 
-        <nav className={menuOpen ? 'nav open' : 'nav'} aria-label="Main navigation">
+        <nav id="main-nav" className="nav" aria-label="Main navigation">
           {NAV_ITEMS.map((item) => (
             <a
               key={item.id}
@@ -65,7 +42,7 @@ export default function Layout({ pageId, children }) {
       <main id="main" className="page-content" tabIndex={-1}>{children}</main>
 
       <footer className="site-footer">
-        <nav aria-label="Footer navigation" className="footer-nav">
+        <nav id="footer-nav" aria-label="Footer navigation" className="footer-nav">
           {NAV_ITEMS.map((item) => (
             <a
               key={item.id}
@@ -84,7 +61,7 @@ export default function Layout({ pageId, children }) {
           <SocialLinks className="social-row footer-social" />
         </section>
 
-        <p suppressHydrationWarning>
+        <p>
           © {new Date().getFullYear()} {SITE.shortName}. All rights reserved.
         </p>
       </footer>

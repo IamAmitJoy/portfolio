@@ -28,8 +28,8 @@ export function PageHeading({ id }) {
 
 export default function PageSection({ id, className = '', children }) {
   return (
-    <section className={className ? `section page-panel ${className}` : 'section page-panel'}>
-      <div className="section-heading reveal">
+    <section className={className ? `section ${className}` : 'section'}>
+      <div className="section-heading">
         <PageHeading id={id} />
       </div>
       {children}

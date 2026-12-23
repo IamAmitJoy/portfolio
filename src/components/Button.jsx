@@ -1,5 +1,4 @@
 import Icon from './Icons'
-import { handlePointerMove } from '../lib/tiles'
 
 export default function Button({
   variant = 'primary',
@@ -23,7 +22,6 @@ export default function Button({
   return (
     <Tag
       className={`button ${variant}`}
-      onPointerMove={handlePointerMove}
       {...buttonProps}
       {...externalProps}
       {...props}

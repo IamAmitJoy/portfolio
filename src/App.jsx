@@ -1,7 +1,4 @@
-import './App.css'
-import { useEffect } from 'react'
 import Layout from './components/Layout'
-import { NAV_ITEMS } from './data/site'
 import About from './pages/About'
 import Contact from './pages/Contact'
 import Education from './pages/Education'
@@ -27,13 +24,6 @@ const PAGE_COMPONENTS = {
 export default function App({ pageId }) {
   const resolvedPageId = Object.hasOwn(PAGE_COMPONENTS, pageId) ? pageId : 'home'
   const Page = PAGE_COMPONENTS[resolvedPageId]
-
-  useEffect(() => {
-    if (resolvedPageId === 'home') {
-      const legacy = NAV_ITEMS.find((item) => `#${item.id}` === window.location.hash)
-      if (legacy) window.location.replace(legacy.path)
-    }
-  }, [resolvedPageId])
 
   return (
     <Layout pageId={resolvedPageId}>

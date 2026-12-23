@@ -8,8 +8,8 @@ const PROFILE_LINKS = social.filter(
 
 export default function Contact() {
   return (
-    <section className="contact-section page-panel">
-      <div className="contact-content reveal">
+    <section className="contact-section">
+      <div className="contact-content">
         <PageHeading id="contact" />
         <a className="contact-email" href={MAILTO}>{SITE.email}</a>
 

@@ -29,7 +29,7 @@ export function ExternalLink({
 
 export function SocialLinks({ className = 'social-row' }) {
   return (
-    <div className={className} aria-label="Social media links">
+    <div className={className} role="group" aria-label="Social media links">
       {social.map(({ label, url }) => (
         <ExternalLink
           key={label}

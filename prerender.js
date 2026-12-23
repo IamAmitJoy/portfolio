@@ -1,4 +1,20 @@
 import fs from 'node:fs/promises'
+import sharp from 'sharp'
+
+// Resize only deployment copies. Keep the source images for future layouts.
+for (const file of await fs.readdir('dist/assets', { recursive: true })) {
+  if (!/\.(png|webp|jpg)$/i.test(file)) continue
+  const path = 'dist/assets/' + file
+  const original = await fs.readFile(path)
+  const size = file === 'profile.jpg' ? 720 : 192
+  const optimized = await sharp(original)
+    .resize(size, size, { fit: 'inside', withoutEnlargement: true })
+    .jpeg({ quality: 85, force: false })
+    .webp({ quality: 85, force: false })
+    .png({ compressionLevel: 9, force: false })
+    .toBuffer()
+  if (optimized.length < original.length) await fs.writeFile(path, optimized)
+}
 
 const { render, PAGES } = await import('./dist-ssr/entry-server.js')
 

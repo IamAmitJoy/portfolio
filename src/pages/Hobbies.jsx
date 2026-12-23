@@ -1,24 +1,21 @@
 import Icon from '../components/Icons'
 import PageSection from '../components/PageSection'
 import TileLogo from '../components/TileLogo'
-import { handlePointerMove, initials, useImageFallback } from '../lib/tiles'
+import { initials } from '../lib/tiles'
 import { hobbies, twoDigits } from '../data/site'
 
 function RegionFlag({ flag, code, title }) {
-  const { failed, imgRef, onError } = useImageFallback()
-
   return (
     <span className="travel-flag" aria-hidden="true">
-      {flag && !failed ? (
+      {flag ? (
         <img
-          ref={imgRef}
           src={`/assets/hobbies/${flag}`}
+          data-fallback={code || initials(title)}
           alt=""
           width="28"
           height="20"
           loading="lazy"
           decoding="async"
-          onError={onError}
         />
       ) : (
         <span className="travel-flag-fallback">{code || initials(title)}</span>
@@ -27,10 +24,10 @@ function RegionFlag({ flag, code, title }) {
   )
 }
 
-function TileGrid({ items, startIndex = 0 }) {
+function TileGrid({ items }) {
   return (
     <ul className="skill-tiles">
-      {items.map((item, i) => {
+      {items.map((item) => {
         const content = (
           <>
             {item.url && (
@@ -51,8 +48,6 @@ function TileGrid({ items, startIndex = 0 }) {
           <li
             key={item.name}
             className={`skill-tile${item.url ? ' is-link' : ''}`}
-            style={{ '--i': startIndex + i }}
-            onPointerMove={handlePointerMove}
           >
             {item.url ? (
               <a
@@ -74,7 +69,6 @@ function TileGrid({ items, startIndex = 0 }) {
   )
 }
 
-
 export default function Hobbies() {
   return (
     <PageSection id="hobbies" className="skills-section hobbies-section">
@@ -88,11 +82,9 @@ export default function Hobbies() {
             group.status ??
             `${totalCount} ${totalCount === 1 ? group.unit : `${group.unit}s`}`
 
-          let runningIndex = 0
-
           return (
             <article
-              className={`capability-card skill-card reveal${group.wide ? ' is-wide' : ''}`}
+              className={`capability-card skill-card${group.wide ? ' is-wide' : ''}`}
               key={group.category}
             >
               <div className="capability-card-header">
@@ -111,8 +103,6 @@ export default function Hobbies() {
               {group.sections ? (
                 <div className="travel-regions">
                   {group.sections.map((section) => {
-                    const startIndex = runningIndex
-                    runningIndex += section.items.length
 
                     const sectionBadge =
                       section.badge ??
@@ -134,10 +124,7 @@ export default function Hobbies() {
                           <span className="travel-region-count">{sectionBadge}</span>
                         </div>
 
-                        <TileGrid
-                          items={section.items}
-                          startIndex={startIndex}
-                        />
+                        <TileGrid items={section.items} />
                       </section>
                     )
                   })}

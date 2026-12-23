@@ -25,7 +25,7 @@ function TimelineItem({ item }) {
   )
 
   return (
-    <article className="timeline-item reveal institution-item">
+    <article className="timeline-item institution-item">
       <span className="timeline-dot" />
       <ExternalLink className="institution-logo-link" href={item.website} tabIndex={-1} aria-hidden="true">
         <img

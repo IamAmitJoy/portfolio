@@ -1,7 +1,6 @@
 import { ExternalLink } from '../components/Links'
 import PageSection from '../components/PageSection'
 import { research } from '../data/site'
-import { handlePointerMove } from '../lib/tiles'
 
 export default function Research() {
   return (
@@ -11,8 +10,7 @@ export default function Research() {
           <article
             id={item.id}
             key={item.id}
-            className="research-card reveal"
-            onPointerMove={handlePointerMove}
+            className="research-card"
           >
             <div className="research-meta">
               <div className="research-labels">

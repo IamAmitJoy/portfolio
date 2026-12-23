@@ -1,8 +1,6 @@
 import { PAGES, SITE, education, research, skills, social, work } from '../src/data/site.js'
-import { execSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 
-const FONTS_URL =
-  'https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Syne:wght@600;700;800&display=swap'
 const GTM_ID = 'GTM-KVGMK4NR'
 const PERSON_ID = `${SITE.url}/#person`
 const WEBSITE_ID = `${SITE.url}/#website`
@@ -10,7 +8,7 @@ const WEBSITE_ID = `${SITE.url}/#website`
 const absolute = (path) => SITE.url + path
 const OG_IMAGE = absolute('/og-image.jpg')
 const escape = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
-const toJson = (data) => JSON.stringify(data, null, 2).replace(/</g, '\\u003c')
+const toJson = (data) => JSON.stringify(data).replace(/</g, '\\u003c')
 
 const currentJob = work.find((job) => job.current)
 
@@ -82,33 +80,19 @@ const WEBSITE = {
   publisher: { '@id': PERSON_ID },
 }
 
-function gitDate(files) {
-  try {
-    return (
-      execSync(`git log -1 --format=%cI -- ${files.join(' ')}`, {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      }).trim() || null
-    )
-  } catch {
-    return null
-  }
-}
-
-function toISODateTime(value) {
-  if (!value) return null
-  const d = new Date(value)
-  return Number.isNaN(d.getTime()) ? null : d.toISOString()
-}
-
-const BUILD_TIME = new Date().toISOString()
-
 function lastUpdated(page) {
   const component =
     page.id === '404'
       ? 'src/pages/NotFound.jsx'
       : `src/pages/${page.id.charAt(0).toUpperCase()}${page.id.slice(1)}.jsx`
-  return toISODateTime(gitDate([component])) || toISODateTime(gitDate(['src/data/site.js'])) || BUILD_TIME
+  try {
+    const date = execFileSync('git', [
+      'log', '-1', '--format=%cI', '--', component, 'src/data/site.js', 'src/components',
+    ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+    return date ? new Date(date).toISOString() : null
+  } catch {
+    return null
+  }
 }
 
 function researchEntities(pageUrl) {
@@ -209,10 +193,6 @@ export function renderPage(page) {
 
   const canonical = isNotFound ? '' : `\n    <link rel="canonical" href="${url}" />`
 
-  const preloadHero = isHome
-    ? `\n    <link rel="preload" as="image" href="/assets/profile.jpg" fetchpriority="high" />`
-    : ''
-
   const ogType = isProfilePage
     ? `<meta property="og:type" content="profile" />
     <meta property="profile:first_name" content="${escape(SITE.givenName)}" />
@@ -234,13 +214,15 @@ ${structuredData(page)}
   <head>
     <meta charset="UTF-8" />${gtmHead}
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/src/index.css" />
+    <link rel="stylesheet" href="/src/App.css" />
     <meta name="theme-color" content="${SITE.themeColor}" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48" />
     <title>${title}</title>
     <meta name="description" content="${description}" />
     <meta name="author" content="${name}" />
     <meta name="application-name" content="${name}" />
-    <meta name="robots" content="${robots}" />${verificationMeta}${canonical}${preloadHero}
+    <meta name="robots" content="${robots}" />${verificationMeta}${canonical}
     <meta property="og:locale" content="en_US" />
     ${ogType}
     <meta property="og:site_name" content="${name}" />
@@ -253,16 +235,12 @@ ${structuredData(page)}
     <meta property="og:image:alt" content="${name} – ${escape(SITE.role)}" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:image" content="${OG_IMAGE}" />
+    <meta name="twitter:image:alt" content="${name} – ${escape(SITE.role)}" />
     <meta name="twitter:title" content="${title}" />
     <meta name="twitter:description" content="${description}" />
     <meta name="twitter:site" content="${SITE.twitter}" />
     <meta name="twitter:creator" content="${SITE.twitter}" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="${escape(FONTS_URL)}" />
-
-    <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>${jsonLd}
+    <noscript><style>@media(max-width:900px){.header .menu-button{display:none}.header .fallback-nav{display:block}}</style></noscript>${jsonLd}
   </head>
   <body data-page="${page.id}">${gtmBody}
     <div id="root"><!--app-html--></div>

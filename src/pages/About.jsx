@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
 import PageSection from '../components/PageSection'
-import { SITE } from '../data/site'
+import { MAILTO, SITE } from '../data/site'
 
 const FACTS = [
   ['Name', SITE.name],
@@ -54,7 +54,7 @@ export default function About() {
           {FACTS.map(([label, value]) => (
             <div key={label}>
               <span>{label}</span>
-              <strong>{value}</strong>
+              <strong>{label === 'Email' ? <a href={MAILTO}>{value}</a> : value}</strong>
             </div>
           ))}
         </div>

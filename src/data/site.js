@@ -20,7 +20,7 @@ export const SITE = {
   summary:
     'Information Systems Security Professional and Web/SEO Specialist from Bangladesh with an M.Sc. in Information Systems Security from BUP.',
   about:
-    "Hi, I'm Amit Paul Joy, an information systems security professional from Bangladesh. I hold an M.Sc. in Information Systems Security from Bangladesh University of Professionals (BUP), and from 2018 to 2026 I worked as Senior Executive – Web Development & SEO at Ddesk IT Limited.",
+    'Based in Bangladesh, I research how to protect information hidden in audio. I hold an M.Sc. from Bangladesh University of Professionals and spent over seven years building websites and improving search visibility at Ddesk IT Limited.',
   aboutLong:
     "Hi, I'm Amit Paul Joy, an information systems security professional based in Bangladesh. My journey started with a B.Sc. in Electronics and Communication Engineering from ISTT in 2020, and I went on to complete my M.Sc. in Information Systems Security at Bangladesh University of Professionals (BUP) in 2025. Alongside my studies, I spent more than seven years at Ddesk IT Limited, from August 2018 to April 2026, as Senior Executive – Web Development & SEO, building websites and helping them get found on search engines.",
   aboutSkills:

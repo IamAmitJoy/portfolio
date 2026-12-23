@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
@@ -12,11 +12,32 @@ const FILE_BY_PATH = Object.fromEntries(
 )
 
 function rewriteCleanUrls(req, _res, next) {
-  const [pathname, query = ''] = req.url.split('?')
+  const [pathname] = req.url.split('?')
   const cleanPath = pathname.replace(/\/$/, '') || '/'
   const file = FILE_BY_PATH[cleanPath]
-  if (file) req.url = query ? `${file}?${query}` : file
+  if (file) req.url = file + req.url.slice(pathname.length)
   next()
+}
+
+// Keep the two Latin fonts in the shared, cacheable stylesheet so the
+// browser has their metrics before laying out the first frame.
+function inlineFonts() {
+  return {
+    name: 'inline-portfolio-fonts',
+    enforce: 'pre',
+    transform(source, id) {
+      if (!id.split('?')[0].endsWith('/src/index.css')) return
+      return source.replace(
+        /url\('(\/node_modules\/@fontsource-variable\/[\w/-]+\.woff2)'\)/g,
+        (_, path) => {
+          const file = fromRoot('.' + path)
+          this.addWatchFile(file)
+          const data = readFileSync(file, 'base64')
+          return "url('data:font/woff2;base64," + data + "')"
+        },
+      )
+    },
+  }
 }
 
 function htmlPages() {
@@ -31,6 +52,14 @@ function htmlPages() {
         writeFileSync(input[page.file], renderPage(page))
       }
       return { build: { rollupOptions: { input } } }
+    },
+
+    async transformIndexHtml(html, { server, filename }) {
+      if (!server) return html
+      const page = PAGES.find(({ file }) => filename.replaceAll('\\', '/').endsWith('/' + file + '.html'))
+      if (!page) return html
+      const { render } = await server.ssrLoadModule('/src/entry-server.jsx')
+      return html.replace('<!--app-html-->', () => render(page.id))
     },
 
     configureServer(server) {
@@ -52,5 +81,6 @@ function htmlPages() {
 }
 
 export default defineConfig({
-  plugins: [react(), htmlPages()],
+  appType: 'mpa',
+  plugins: [inlineFonts(), react(), htmlPages()],
 })

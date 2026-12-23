@@ -1,6 +1,5 @@
 import PageSection from '../components/PageSection'
 import TileLogo from '../components/TileLogo'
-import { handlePointerMove } from '../lib/tiles'
 import { skills, twoDigits } from '../data/site'
 import Icon from '../components/Icons'
 
@@ -10,7 +9,7 @@ export default function Skills() {
       <div className="capability-grid">
         {skills.map((group, index) => (
           <article
-            className={`capability-card skill-card reveal${group.wide ? ' is-wide' : ''}`}
+            className={`capability-card skill-card${group.wide ? ' is-wide' : ''}`}
             key={group.category}
           >
             <div className="capability-card-header">
@@ -27,19 +26,14 @@ export default function Skills() {
             </div>
 
             <ul className="skill-tiles">
-              {group.skills.map((skill, i) => (
-                <li
-                  key={skill.name}
-                  className="skill-tile"
-                  style={{ '--i': i }}
-                  onPointerMove={handlePointerMove}
-                >
-                <TileLogo
-                  src={skill.image && `/assets/skills/${skill.image}`}
-                  name={skill.name}
-                  photo={skill.photo}
-                  icon={skill.icon && <Icon name={skill.icon} />}
-                />
+              {group.skills.map((skill) => (
+                <li key={skill.name} className="skill-tile">
+                  <TileLogo
+                    src={skill.image && `/assets/skills/${skill.image}`}
+                    name={skill.name}
+                    photo={skill.photo}
+                    icon={skill.icon && <Icon name={skill.icon} />}
+                  />
                   <span className="skill-tile-name">{skill.name}</span>
                   {skill.use && <span className="skill-tile-use">{skill.use}</span>}
                 </li>
