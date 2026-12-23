@@ -205,17 +205,20 @@ svg {
   transform: translateY(-1px);
 }
 
-.nav a.active::after {
+.nav a.active > span {
+  position: relative;
+  display: inline-block;
+}
+
+.nav a.active > span::after {
   content: '';
   position: absolute;
-  bottom: 4px;
-  left: 50%;
-  width: 18px;
+  inset-inline: 0;
+  bottom: -5px;
   height: 3px;
   border-radius: 999px;
   background: var(--accent);
   box-shadow: 0 0 10px var(--accent);
-  transform: translateX(-50%);
   pointer-events: none;
 }
 
@@ -1856,12 +1859,6 @@ main,
     background: rgba(167, 139, 250, 0.12);
   }
 
-  .nav a.active::after {
-    bottom: 8px;
-    left: 14px;
-    transform: none;
-  }
-
   .page-content {
     padding-top: 68px;
   }
@@ -1913,6 +1910,10 @@ main,
   .about-grid {
     grid-template-columns: 1fr;
     gap: 45px;
+  }
+
+  .info-card {
+    order: -1;
   }
 
   .info-card div {
