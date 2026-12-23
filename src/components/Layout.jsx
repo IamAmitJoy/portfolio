@@ -32,7 +32,7 @@ export default function Layout({ pageId, children }) {
               className={pageId === item.id ? 'active' : undefined}
               aria-current={pageId === item.id ? 'page' : undefined}
             >
-              {item.label}
+              <span>{item.label}</span>
             </a>
           ))}
         </nav>
